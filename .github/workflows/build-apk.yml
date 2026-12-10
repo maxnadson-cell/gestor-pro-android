@@ -1,0 +1,45 @@
+
+name: Build Gestor Pro APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip source.zip
+          cd gestor_pro_android
+          ls -la
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android platform
+        working-directory: gestor_pro_android
+        run: flutter create --platforms android .
+
+      - name: Install dependencies
+        working-directory: gestor_pro_android
+        run: flutter pub get
+
+      - name: Compile APK
+        working-directory: gestor_pro_android
+        run: flutter build apk --release
+
+      - name: Publish APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gestor-Pro-Android
+          path: gestor_pro_android/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
